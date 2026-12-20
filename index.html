@@ -121,8 +121,17 @@ section h2 small{font-size:12px;font-weight:400;color:var(--mute);letter-spacing
 </main>
 
 <style>
-#end{position:relative;z-index:1;height:100vh;display:grid;place-items:end center;padding-bottom:45vh;text-align:center}
-#end .top{position:absolute;top:10vh;inset-inline:16px;display:grid;justify-items:center;gap:14px}
+#end{position:relative;z-index:1;padding:56px 16px 40px;text-align:center}
+#hkBtn{min-height:52px;padding:0 26px;border-radius:999px;border:1.5px solid var(--neon);background:#0d2a2e;color:#f2ffff;font-weight:600;cursor:pointer;box-shadow:0 0 14px #2ff0ea66,inset 0 0 12px #2ff0ea33;text-shadow:0 0 8px var(--neon2);margin-top:4px}
+#hk{position:fixed;inset:0;z-index:60;background:radial-gradient(120% 80% at 50% 0%,#0b3640,#0b1012 70%);display:none;flex-direction:column;overflow:auto}
+#hk.open{display:flex;animation:hkIn .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes hkIn{from{opacity:0;transform:translateY(24px)}}
+#hk .bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;min-height:68px}
+#hk .bar h3{margin:0;font-size:22px;color:#ffc04d;text-shadow:0 0 10px #ff9d0066;display:grid;justify-items:center;line-height:1.2}
+#hk .bar h3 small{font-size:12px;font-weight:400;color:var(--mute);letter-spacing:.1em}
+#hkList{width:min(100%,640px);margin:0 auto;padding:8px 16px 40px}
+#finale{position:relative;z-index:1;height:100vh;display:grid;place-items:end center;padding-bottom:45vh}
+#end .top{display:grid;justify-items:center;gap:14px}
 #end .top p{margin:0;color:var(--mute);font-size:15px}
 #playBtn{min-height:52px;padding:0 26px;border-radius:999px;border:1.5px solid var(--neon);background:#0d2a2e;color:#f2ffff;font-weight:600;cursor:pointer;box-shadow:0 0 14px #2ff0ea66,inset 0 0 12px #2ff0ea33;text-shadow:0 0 8px var(--neon2);animation:pulse 2.4s ease-in-out infinite}
 @keyframes pulse{50%{box-shadow:0 0 24px #2ff0eaaa,inset 0 0 16px #2ff0ea55}}
@@ -133,7 +142,9 @@ section h2 small{font-size:12px;font-weight:400;color:var(--mute);letter-spacing
 @keyframes sway{from{rotate:-4deg}to{rotate:4deg}}
 </style>
 <div id="end">
-  <div class="top"><p>تا سفارشت آماده بشه، یه دست بازی کنیم؟</p><button id="playBtn">بزن بریم بازی</button></div>
+  <div class="top"><p>تا سفارشت آماده بشه، یه دست بازی کنیم؟</p><button id="playBtn">بزن بریم بازی</button><button id="hkBtn">بریم قلیون بکشیم</button></div>
+</div>
+<div id="finale">
   <div id="whaleTail" class="mark tail" role="img" aria-label="دم نهنگ"></div>
 </div>
 <div id="sig"><p style="margin:0">ساخته شده توسط امیر شجاعی · <span>Amir.md14</span></p></div>
@@ -176,6 +187,7 @@ section h2 small{font-size:12px;font-weight:400;color:var(--mute);letter-spacing
 .die.roll{animation:roll .5s ease-out}
 @keyframes roll{0%{transform:rotate(-200deg) scale(.4)}100%{transform:none}}
 </style>
+<div id="hk" role="dialog" aria-label="قلیون‌ها"><div class="bar"><span style="width:44px"></span><h3>قلیون‌ها<small>HOOKAH</small></h3><button class="ib" id="hkClose" aria-label="بستن">✕</button></div><div id="hkList" class="items"></div></div>
 <div id="arc" role="dialog" aria-label="بازی‌ها">
   <div class="bar"><button class="ib" id="aBack" aria-label="برگشت" hidden>→</button><h3 id="aTitle">بازی‌ها</h3><button class="ib" id="aClose" aria-label="بستن">✕</button></div>
 
@@ -210,30 +222,36 @@ const MENU=[
  {"id": "breakfast", "fa": "صبحانه و میان وعده", "en": "BREAKFAST & SNACKS", "items": [["املت ساده", "Plain Omelette"], ["املت و سوسیس", "Omelette & Sausage"], ["املت با پنیر گودا", "Gouda Omelette"], ["سوسیس تخم مرغ", "Sausage & Eggs"], ["نیمرو", "Sunny-Side Up Eggs"]]},
  {"id": "dessert", "fa": "دسر", "en": "DESSERTS", "items": [["کوکی", "Cookie"], ["چیز کیک", "Cheesecake"], ["تیرامیسو", "Tiramisu"]]}
 ];
+const HOOKAH={"id": "hookah", "fa": "بریم قلیون بکشیم", "en": "HOOKAH", "items": [["لاو", "Love"], ["شب‌های مسکو", "Moscow Nights"], ["لیدی کیلر", "Lady Killer"], ["دوسیب", "Double Apple"], ["دوسیب آلبالو", "Double Apple & Cherry"], ["آدامس دارچین", "Cinnamon Gum"], ["هندوانه نعنا", "Watermelon Mint"], ["تمشک بستنی", "Raspberry Ice Cream"]]};
 const $=s=>document.querySelector(s);
 let gameOn=false;
 if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){r=Math.min(+r||0,w/2,h/2);this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath()};
 const reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const secHTML=c=>`<section id="${c.id}"><h2>${c.fa}<small>${c.en}</small></h2><div class="items">${c.items.map(([f,e,d],i)=>`<button class="item" style="--d:${(i%2)*70}ms" aria-pressed="false"><span class="dot"></span><span><b>${f}</b><i>${e}</i>${d?`<u>${d}</u>`:""}</span></button>`).join("")}</div></section>`;
+$("#hkList").innerHTML=HOOKAH.items.map(([f,e],i)=>`<button class="item in" style="--d:0ms" aria-pressed="false"><span class="dot"></span><span><b>${f}</b><i>${e}</i></span></button>`).join("");
 $("#menu").innerHTML=MENU.map(c=>`<section id="${c.id}"><h2>${c.fa}<small>${c.en}</small></h2><div class="items">${c.items.map(([f,e,d],i)=>`<button class="item" style="--d:${(i%2)*70}ms" aria-pressed="false"><span class="dot"></span><span><b>${f}</b><i>${e}</i>${d?`<u>${d}</u>`:""}</span></button>`).join("")}</div></section>`).join("");
 
 /* drawer */
 const drawer=$("#drawer"),shade=$("#shade"),dots=$("#dots");
-drawer.insertAdjacentHTML("beforeend",MENU.map(c=>`<a href="#${c.id}" data-id="${c.id}"><span>${c.fa}<em>${c.en}</em></span><small>${c.items.length.toLocaleString("fa-IR")}</small></a>`).join("")+`<a href="#end" data-id="end" class="gm"><span>بازی‌ها<em>GAMES</em></span><small>دوز · تخته‌نرد</small></a>`);
+drawer.insertAdjacentHTML("beforeend",MENU.map(c=>`<a href="#${c.id}" data-id="${c.id}"><span>${c.fa}<em>${c.en}</em></span><small>${c.items.length.toLocaleString("fa-IR")}</small></a>`).join("")+`<a href="#hk" data-id="hk"><span>قلیون‌ها<em>${HOOKAH.en}</em></span><small>${HOOKAH.items.length.toLocaleString("fa-IR")}</small></a><a href="#end" data-id="end" class="gm"><span>بازی‌ها<em>GAMES</em></span><small>دوز · تخته‌نرد</small></a>`);
 const setOpen=o=>{drawer.classList.toggle("open",o);shade.classList.toggle("open",o);dots.setAttribute("aria-expanded",o)};
 dots.addEventListener("click",()=>setOpen(!drawer.classList.contains("open")));
 shade.addEventListener("click",()=>setOpen(false));
-drawer.addEventListener("click",e=>{const a=e.target.closest("a");if(!a)return;e.preventDefault();setOpen(false);document.getElementById(a.dataset.id).scrollIntoView({behavior:"smooth"})});
-$("#menu").addEventListener("click",e=>{const b=e.target.closest(".item");if(!b)return;const on=b.classList.toggle("lit");b.setAttribute("aria-pressed",on);
+drawer.addEventListener("click",e=>{const a=e.target.closest("a");if(!a)return;e.preventDefault();setOpen(false);if(a.dataset.id==="hk"){openHk();return}document.getElementById(a.dataset.id).scrollIntoView({behavior:"smooth"})});
+const onItem=e=>{const b=e.target.closest(".item");if(!b)return;const on=b.classList.toggle("lit");b.setAttribute("aria-pressed",on);
   if(reduce)return;
   if(on){const r=b.getBoundingClientRect(),x=e.detail?e.clientX-r.left:r.width/2,y=e.detail?e.clientY-r.top:r.height/2;
     for(let i=0;i<18;i++){const s=document.createElement("span");s.className="spk";const a=Math.random()*Math.PI*2,d=28+Math.random()*60,l=2+Math.random()*9;
       s.style.cssText=`left:${x}px;top:${y}px;width:${l}px;rotate:${a}rad`;b.appendChild(s);
       s.animate([{transform:"translate(0,0) scale(1)",opacity:1},{transform:`translate(${d}px,0) scale(.2)`,opacity:0}],{duration:450+Math.random()*350,easing:"cubic-bezier(.1,.8,.3,1)"}).onfinish=()=>s.remove()}}
-  else{b.classList.remove("off");void b.offsetWidth;b.classList.add("off");setTimeout(()=>b.classList.remove("off"),800)}});
+  else{b.classList.remove("off");void b.offsetWidth;b.classList.add("off");setTimeout(()=>b.classList.remove("off"),800)}};
+$("#menu").addEventListener("click",onItem);$("#hkList").addEventListener("click",onItem);
+const hk=$("#hk");const openHk=()=>{hk.classList.add("open");document.body.classList.add("lock")};const closeHk=()=>{hk.classList.remove("open");document.body.classList.remove("lock")};
+$("#hkBtn").addEventListener("click",openHk);$("#hkClose").addEventListener("click",closeHk);addEventListener("keydown",e=>{if(e.key==="Escape")closeHk()});
 
 /* reveal on scroll */
 const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){en.target.classList.add("in");io.unobserve(en.target)}}),{rootMargin:"0px 0px -8% 0px"});
-document.querySelectorAll(".item,main section").forEach(el=>io.observe(el));
+document.querySelectorAll("#menu .item,main section").forEach(el=>io.observe(el));
 
 /* sea canvas */
 const sea=$("#sea"),sx=sea.getContext("2d");
@@ -275,10 +293,13 @@ function onScroll(){
   bar.style.width=(p*100)+"%";level=p**1.4*.4;
   hdr.classList.toggle("small",scrollY>40);
   let cur=secs[0];for(const s of secs)if(s.getBoundingClientRect().top<innerHeight*.4)cur=s;
-  const ending=$("#end").getBoundingClientRect().top<innerHeight*.5;
-  now.textContent=ending?"پایان منو":MENU.find(m=>m.id===cur.id).fa;
-  links.forEach(a=>a.classList.toggle("act",ending?a.dataset.id==="end":a.dataset.id===cur.id));
-  const k=Math.max(0,(p-.85)/.15);
+  const top=el=>document.getElementById(el).getBoundingClientRect().top;
+  let id=cur.id,label=MENU.find(m=>m.id===cur.id).fa;
+  if(top("end")<innerHeight*.5){id="end";label="بازی‌ها"}
+  if(top("finale")<innerHeight*.5){id="";label="پایان منو"}
+  now.textContent=label;
+  links.forEach(a=>a.classList.toggle("act",a.dataset.id===id));
+  const k=Math.max(0,Math.min(1,(innerHeight*.6-top("finale"))/(innerHeight*.6)));
   tail.style.transform=`translateY(${k*30}%)`;tail.style.opacity=1-k*.35;tail.classList.toggle("sink",k>0);
   sea.style.zIndex=k>0?2:0;
 }
